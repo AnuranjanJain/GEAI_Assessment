@@ -2,11 +2,15 @@ import cors from "cors";
 import express from "express";
 import multer from "multer";
 import Papa from "papaparse";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { suggestMappings } from "../src/lib/mapping";
 import { buildSummary, processRows } from "../src/lib/processor";
 import type { CsvRow, MappingSuggestion } from "../src/types";
 
 const app = express();
+const dirname = path.dirname(fileURLToPath(import.meta.url));
+const distPath = path.resolve(dirname, "..", "dist");
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
@@ -15,6 +19,7 @@ const upload = multer({
 });
 
 const port = Number(process.env.PORT ?? 3001);
+const host = process.env.HOST ?? "127.0.0.1";
 
 app.use(cors({ origin: ["http://127.0.0.1:5173", "http://localhost:5173"] }));
 app.use(express.json({ limit: "2mb" }));
@@ -49,6 +54,31 @@ function chunkRows(rows: CsvRow[], batchSize: number) {
   return batches;
 }
 
+function processBatchWithRetry(
+  rows: CsvRow[],
+  mappings: MappingSuggestion[],
+  offset: number,
+  seenContacts: Set<string>,
+  maxRetries = 2,
+) {
+  let attempts = 0;
+
+  while (attempts <= maxRetries) {
+    try {
+      const records = processRows(rows, mappings, { rowOffset: offset, seenContacts }).map((record, index) => ({
+        ...record,
+        id: `${offset + index + 1}-${record.id}`,
+      }));
+      return { records, retries: attempts };
+    } catch (error) {
+      attempts += 1;
+      if (attempts > maxRetries) throw error;
+    }
+  }
+
+  return { records: [], retries: attempts };
+}
+
 app.get("/api/health", (_request, response) => {
   response.json({ ok: true, service: "groweasy-import-api" });
 });
@@ -66,7 +96,13 @@ app.post("/api/import", upload.single("file"), (request, response) => {
       : null;
     const mappings = userMappings?.length ? userMappings : suggestMappings(headers, rows);
     const batches = chunkRows(rows, 100);
-    const records = processRows(rows, mappings);
+    let retries = 0;
+    const seenContacts = new Set<string>();
+    const records = batches.flatMap((batch, batchIndex) => {
+      const result = processBatchWithRetry(batch, mappings, batchIndex * 100, seenContacts);
+      retries += result.retries;
+      return result.records;
+    });
 
     response.json({
       mappings,
@@ -77,6 +113,8 @@ app.post("/api/import", upload.single("file"), (request, response) => {
         totalRows: rows.length,
         totalColumns: headers.length,
         batches: batches.length,
+        retries,
+        batchSize: 100,
       },
     });
   } catch (error) {
@@ -86,6 +124,12 @@ app.post("/api/import", upload.single("file"), (request, response) => {
   }
 });
 
-app.listen(port, "127.0.0.1", () => {
-  console.log(`GrowEasy import API running on http://127.0.0.1:${port}`);
+app.use(express.static(distPath));
+
+app.get(/.*/, (_request, response) => {
+  response.sendFile(path.join(distPath, "index.html"));
+});
+
+app.listen(port, host, () => {
+  console.log(`GrowEasy import API running on http://${host}:${port}`);
 });
