@@ -16,9 +16,14 @@ An AI-assisted CSV import workbench for the GrowEasy hiring challenge. The app h
 ## Features Built
 
 - CSV upload and parsing with header normalization.
+- Drag-and-drop CSV upload.
+- Incremental preview parsing with progress feedback.
 - Three bundled sample datasets for instant demos.
 - Express backend API for multipart CSV upload and structured JSON output.
 - AI-style column mapping suggestions using header and sample-value scoring.
+- Progress indicators during backend AI-style processing.
+- Retry handling for failed backend processing.
+- Retryable batch processing on the backend.
 - Manual mapping override controls.
 - GrowEasy CRM schema reference.
 - Row-level validation with imported, needs-review, and skipped states.
@@ -28,9 +33,13 @@ An AI-assisted CSV import workbench for the GrowEasy hiring challenge. The app h
 - Import quality summary.
 - Backend batch metadata.
 - Search and status filtering for parsed leads.
+- Virtualized parsed-leads table for large CSVs.
 - Skipped rows inspector with original row payload.
 - Export to clean CSV and JSON.
-- Responsive dark dashboard UI.
+- Responsive light/dark dashboard UI with a sun/moon theme switcher.
+- Unit tests for mapping and validation logic.
+- Docker setup.
+- Render deployment blueprint.
 
 ## Tech Stack
 
@@ -71,6 +80,12 @@ Start both frontend and backend together:
 npm run dev:full
 ```
 
+Run tests:
+
+```bash
+npm test
+```
+
 Build for production:
 
 ```bash
@@ -81,6 +96,34 @@ Preview the production build:
 
 ```bash
 npm run preview
+```
+
+## Docker
+
+Build and run locally:
+
+```bash
+docker build -t groweasy-ai-import-studio .
+docker run --rm -p 3001:3001 groweasy-ai-import-studio
+```
+
+Then open:
+
+```text
+http://127.0.0.1:3001
+```
+
+## Deployment
+
+The repo includes `render.yaml` for a Docker-based Render deployment. The Express server serves both:
+
+- Frontend static build from `dist/`.
+- Backend API under `/api`.
+
+Expected deployment health check:
+
+```text
+/api/health
 ```
 
 ## Project Structure
@@ -103,6 +146,8 @@ public/
   samples/             Demo CSV files
 docs/
   PRODUCT_IDEA.md      Product plan and implementation notes
+Dockerfile             Production container
+render.yaml            Render deployment blueprint
 ```
 
 ## CRM Fields
