@@ -1,210 +1,159 @@
+<div align="center">
+
 # GrowEasy AI Import Studio
 
-An AI-assisted CSV import workbench for the GrowEasy hiring challenge. The app helps CRM teams upload messy lead exports, preview raw data, confirm import, call a backend API, review AI-style field mappings, validate each row, inspect skipped records, and export clean GrowEasy-ready leads.
+![GrowEasy import flow](docs/assets/import-flow.gif)
 
-## Live Product Flow
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=Inter&weight=700&size=24&duration=2500&pause=700&color=7C3AED&center=true&vCenter=true&width=900&lines=Upload+messy+lead+CSVs;Preview+before+processing;AI-style+CRM+field+mapping;Validate+records+and+skip+bad+rows;Export+clean+GrowEasy-ready+leads)](https://git.io/typing-svg)
 
-1. Upload a CSV file or load a sample file.
-2. Preview detected columns and raw rows.
-3. Click Confirm Import to call the backend API.
-4. Review suggested mappings into GrowEasy CRM fields.
-5. Override mappings and reprocess when needed.
-6. Inspect parsed leads with import confidence and validation issues.
-7. Review skipped rows with original row data and failure reasons.
-8. Export clean records as CSV or the full result as JSON.
+An AI-assisted CSV import workbench for the GrowEasy hiring challenge. It converts messy lead exports into reviewed, validated, GrowEasy CRM-ready records with a real backend import API, batch metadata, retry handling, progress states, and exportable results.
 
-## Features Built
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=111827)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
+[![Express](https://img.shields.io/badge/Express-API-111827?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
+[![Docker](https://img.shields.io/badge/Docker-ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](Dockerfile)
 
-- CSV upload and parsing with header normalization.
-- Drag-and-drop CSV upload.
-- Incremental preview parsing with progress feedback.
-- Three bundled sample datasets for instant demos.
-- Express backend API for multipart CSV upload and structured JSON output.
-- AI-style column mapping suggestions using header and sample-value scoring.
-- Progress indicators during backend AI-style processing.
-- Retry handling for failed backend processing.
-- Retryable batch processing on the backend.
-- Manual mapping override controls.
-- GrowEasy CRM schema reference.
-- Row-level validation with imported, needs-review, and skipped states.
-- Phone normalization for Indian mobile numbers.
-- Email validation.
-- Duplicate contact detection.
-- Import quality summary.
-- Backend batch metadata.
-- Search and status filtering for parsed leads.
-- Virtualized parsed-leads table for large CSVs.
-- Skipped rows inspector with original row payload.
-- Export to clean CSV and JSON.
-- Responsive light/dark dashboard UI with a sun/moon theme switcher.
-- Unit tests for mapping and validation logic.
-- Docker setup.
-- Render deployment blueprint.
+**Vercel:** [Deploy frontend on Vercel](https://vercel.com/new/clone?repository-url=https://github.com/AnuranjanJain/GEAI_Assessment)
+**Recommended full-stack deploy:** [Render blueprint](render.yaml)
 
-## Tech Stack
+</div>
 
-- React 19
-- TypeScript
-- Vite
-- Node.js
-- Express
-- Multer
-- Papa Parse
-- Zod
-- Lucide React icons
-- Plain CSS for a lightweight custom dashboard
+## What This Solves
 
-## Getting Started
+CRM lead imports are rarely clean. Sales and operations teams receive files from ad platforms, real estate portals, agencies, old CRMs, and manual spreadsheets. Column names vary, phones are inconsistent, statuses do not match CRM enums, and bad rows can quietly pollute the database.
 
-Install dependencies:
+GrowEasy AI Import Studio makes that workflow safer:
+
+1. Upload or drag-drop a CSV.
+2. Parse and preview rows incrementally.
+3. Confirm import before backend processing.
+4. Let the backend suggest GrowEasy CRM mappings.
+5. Validate contacts, dates, statuses, sources, and duplicates.
+6. Review imported, needs-review, and skipped rows.
+7. Export clean CSV or full JSON.
+
+## Feature Highlights
+
+| Area | Built |
+| --- | --- |
+| Upload UX | Drag and drop, manual picker, sample datasets |
+| Parsing | Incremental CSV parsing with progress feedback |
+| Backend | Express API with multipart CSV import |
+| Mapping | AI-style deterministic mapper using headers and sample values |
+| Safety | Confirm-before-import flow and manual mapping overrides |
+| Validation | Required contact method, email format, phone normalization, CRM enums, duplicate checks |
+| Scale | Virtualized parsed-leads table and 250-row stress sample |
+| Recovery | Retry button and retryable backend batch processing |
+| Export | Clean CSV and full JSON downloads |
+| Theme | Light/dark mode with animated sun/moon pill switcher |
+| Quality | Vitest unit tests, ESLint, TypeScript build |
+| Deployment | Dockerfile, Render blueprint, Vercel frontend deploy link |
+
+## Quick Start
 
 ```bash
 npm install
-```
-
-Start the dev server:
-
-```bash
-npm run dev
-```
-
-Start the backend API:
-
-```bash
-npm run server
-```
-
-Start both frontend and backend together:
-
-```bash
 npm run dev:full
 ```
 
-Run tests:
+Open:
 
-```bash
-npm test
+```text
+http://127.0.0.1:5173
 ```
 
-Build for production:
+Run checks:
 
 ```bash
+npm run lint
+npm test
 npm run build
 ```
 
-Preview the production build:
+## Scripts
 
-```bash
-npm run preview
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start Vite frontend |
+| `npm run server` | Start Express backend |
+| `npm run dev:full` | Start frontend and backend together |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run Vitest unit tests |
+| `npm run build` | Type-check and build frontend |
+| `npm run preview` | Preview production frontend build |
+
+## Documentation
+
+All detailed documentation lives in [`docs/`](docs/):
+
+- [Product Idea](docs/PRODUCT_IDEA.md)
+- [How It Works](docs/HOW_IT_WORKS.md)
+- [Technical Architecture](docs/TECHNICAL_ARCHITECTURE.md)
+- [API Reference](docs/API_REFERENCE.md)
+- [Deployment Guide](docs/DEPLOYMENT.md)
+- [Testing Guide](docs/TESTING.md)
+- [Challenge Coverage](docs/CHALLENGE_COVERAGE.md)
+
+## CRM Output Schema
+
+The importer maps source CSV columns into the GrowEasy CRM shape:
+
+| Field | Meaning |
+| --- | --- |
+| `created_at` | Lead creation date |
+| `name` | Lead name |
+| `email` | Email address |
+| `country_code` | Phone country code |
+| `mobile_without_country_code` | Normalized mobile number |
+| `company` | Company, project, builder, or property |
+| `city` | City |
+| `state` | State |
+| `country` | Country |
+| `lead_owner` | Owner or assigned salesperson |
+| `crm_status` | GrowEasy CRM status enum |
+| `crm_note` | Notes or remarks |
+| `data_source` | GrowEasy source enum |
+| `possession_time` | Possession timeline |
+| `description` | Additional details |
+
+Allowed `crm_status` values:
+
+```text
+GOOD_LEAD_FOLLOW_UP
+DID_NOT_CONNECT
+BAD_LEAD
+SALE_DONE
+```
+
+Allowed `data_source` values:
+
+```text
+leads_on_demand
+meridian_tower
+eden_park
+varah_swamy
+sarjapur_plots
 ```
 
 ## Docker
-
-Build and run locally:
 
 ```bash
 docker build -t groweasy-ai-import-studio .
 docker run --rm -p 3001:3001 groweasy-ai-import-studio
 ```
 
-Then open:
+Open:
 
 ```text
 http://127.0.0.1:3001
 ```
 
-## Deployment
-
-The repo includes `render.yaml` for a Docker-based Render deployment. The Express server serves both:
-
-- Frontend static build from `dist/`.
-- Backend API under `/api`.
-
-Expected deployment health check:
-
-```text
-/api/health
-```
-
-## Project Structure
-
-```text
-src/
-  App.tsx              Main dashboard and workflow UI
-  main.tsx             React entrypoint
-  styles.css           Responsive dashboard styling
-  lib/
-    crmSchema.ts       GrowEasy field definitions
-    csv.ts             CSV parsing helpers
-    exporters.ts       CSV and JSON export helpers
-    mapping.ts         AI-style mapping suggestion engine
-    processor.ts       Row mapping, normalization, and validation
-  types.ts             Shared TypeScript types
-server/
-  index.ts             Express CSV upload and import API
-public/
-  samples/             Demo CSV files
-docs/
-  PRODUCT_IDEA.md      Product plan and implementation notes
-Dockerfile             Production container
-render.yaml            Render deployment blueprint
-```
-
-## CRM Fields
-
-The importer maps CSV columns into these GrowEasy-style fields:
-
-| Field | Purpose |
-| --- | --- |
-| `created_at` | Lead creation date |
-| `name` | Lead or customer name |
-| `email` | Email address |
-| `country_code` | Country calling code |
-| `mobile_without_country_code` | Normalized mobile number |
-| `company` | Company, builder, project, or property |
-| `city` | City or location |
-| `state` | State |
-| `country` | Country |
-| `lead_owner` | Lead owner |
-| `crm_status` | Lead stage or status |
-| `crm_note` | Notes, remarks, or requirements |
-| `data_source` | Lead origin |
-| `possession_time` | Property possession time |
-| `description` | Additional description |
-
-## Validation Rules
-
-- A row must include at least one contact method: email or mobile.
-- Email addresses must be valid.
-- Mobile numbers should normalize to 10 digits.
-- Missing names are allowed but marked as needs review.
-- CRM status must be one of `GOOD_LEAD_FOLLOW_UP`, `DID_NOT_CONNECT`, `BAD_LEAD`, or `SALE_DONE`.
-- Data source must be one of `leads_on_demand`, `meridian_tower`, `eden_park`, `varah_swamy`, or `sarjapur_plots`; otherwise it is left blank.
-- `created_at` must be compatible with JavaScript `new Date(created_at)`.
-- Missing or unsupported CRM status is marked as needs review.
-- Duplicate contacts are marked as needs review.
-- Rows with no usable contact method or invalid email are skipped.
-
-## AI Strategy
-
-The current app ships with a deterministic AI-style mapping engine inside the backend so the demo works without API keys. It scores each column using:
-
-- Header keywords.
-- Sample value patterns.
-- Email, phone, date, and lead-stage detection.
-- Confidence labels and explanation text.
-
-In a production version, this layer can be replaced or enhanced with OpenAI, Gemini, Claude, or any equivalent LLM endpoint that returns structured JSON. The app is already organized around explicit mappings, validation, and review states, so swapping in a real AI model would not require changing the whole UI.
-
-## API
-
-Health check:
+## API Preview
 
 ```http
 GET /api/health
 ```
-
-Import CSV:
 
 ```http
 POST /api/import
@@ -214,24 +163,28 @@ file=<csv file>
 mappings=<optional JSON mapping overrides>
 ```
 
-The import endpoint returns:
+Response includes suggested mappings, parsed records, row states, summary totals, and batch metadata.
 
-- Suggested mappings.
-- Parsed CRM records.
-- Imported, needs-review, and skipped states.
-- Summary totals.
-- Batch metadata.
+## Project Structure
 
-## Sample Data
+```text
+src/                    React app, UI, CSV helpers, mapping, validation
+server/                 Express backend import API
+public/samples/         Demo and stress-test CSV files
+docs/                   Product, technical, API, deployment, and testing docs
+docs/assets/            README visual assets
+Dockerfile              Full-stack production container
+render.yaml             Render deployment blueprint
+```
 
-The app includes:
+## Submission Notes
 
-- Facebook lead export.
-- Real estate portal export.
-- Old CRM export.
+This build focuses on what a hiring reviewer can evaluate quickly:
 
-These samples include clean rows, missing contact details, invalid emails, unusual field names, and empty rows so the review and skipped-row states are easy to demonstrate.
+- Real end-to-end CSV import flow.
+- Backend API rather than frontend-only parsing.
+- Visible AI-style reasoning through mapping confidence and explanations.
+- Human confirmation before processing.
+- Strong validation and skipped-row transparency.
+- Bonus items implemented and documented.
 
-## Hiring Challenge Notes
-
-This build focuses on the core experience expected from a production CRM import tool: transparent AI assistance, human confirmation, validation, and safe export. The implementation avoids hidden imports and makes every transformation visible before the final output.
