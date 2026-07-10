@@ -1,16 +1,21 @@
 import type { CrmField, CsvRow, MappingConfidence, MappingSuggestion } from "../types";
 
 const keywordHints: Record<CrmField, string[]> = {
+  created_at: ["created", "created time", "date", "added", "added on", "timestamp"],
   name: ["name", "full name", "lead name", "customer", "client", "contact person"],
   email: ["email", "mail", "email address", "mail id", "e-mail"],
-  mobile_country_code: ["country code", "dial code", "isd", "phone code"],
+  country_code: ["country code", "dial code", "isd", "phone code"],
   mobile_without_country_code: ["phone", "mobile", "contact", "number", "whatsapp", "tel"],
   company: ["company", "project", "property", "builder", "organization", "interested project"],
   city: ["city", "location", "area", "place"],
+  state: ["state", "province", "region"],
+  country: ["country", "nation"],
+  lead_owner: ["lead owner", "owner", "assigned", "agent", "sales owner"],
   crm_status: ["status", "stage", "lead stage", "crm status"],
   data_source: ["source", "origin", "campaign", "channel", "data origin"],
+  possession_time: ["possession", "possession time", "handover", "move in"],
+  description: ["description", "details", "additional description"],
   crm_note: ["note", "comment", "remark", "requirement", "message", "description"],
-  created_at: ["created", "created time", "date", "added", "added on", "timestamp"],
 };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -32,7 +37,8 @@ function valueScore(field: CrmField, values: string[]) {
   if (values.length === 0) return 0;
   const matches = values.filter((value) => {
     if (field === "email") return emailPattern.test(value);
-    if (field === "mobile_without_country_code" || field === "mobile_country_code") {
+    if (field === "country_code") return /^\+?\d{1,4}$/.test(value.trim());
+    if (field === "mobile_without_country_code") {
       return phonePattern.test(value);
     }
     if (field === "created_at") return datePattern.test(value);
@@ -100,4 +106,3 @@ export function suggestMappings(headers: string[], rows: CsvRow[]): MappingSugge
     };
   });
 }
-

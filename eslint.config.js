@@ -28,4 +28,10 @@ export default [
       ],
     },
   },
+  {
+    files: ["server/**/*.ts"],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
 ];

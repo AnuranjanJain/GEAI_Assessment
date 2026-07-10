@@ -28,14 +28,19 @@ Recommended CRM lead fields:
 | --- | --- |
 | `name` | Lead or customer name |
 | `email` | Email address |
-| `mobile_country_code` | Country calling code |
+| `country_code` | Country calling code |
 | `mobile_without_country_code` | Normalized mobile number |
 | `company` | Company, builder, or organization name |
 | `city` | City or location |
+| `state` | State |
+| `country` | Country |
+| `lead_owner` | Lead owner |
 | `crm_status` | Lead stage or status |
 | `data_source` | Origin of the lead |
 | `crm_note` | Notes, comments, or requirements |
 | `created_at` | Lead creation date when available |
+| `possession_time` | Property possession time |
+| `description` | Additional description |
 
 ## AI Prompting Approach
 
@@ -71,7 +76,9 @@ Validation should run after mapping and before import:
 - A record is importable only if it has an email or mobile number.
 - Mobile numbers should be normalized before display.
 - Invalid emails should be marked for review.
-- Unsupported status values should be mapped to a default or marked for review.
+- Status values should map only to `GOOD_LEAD_FOLLOW_UP`, `DID_NOT_CONNECT`, `BAD_LEAD`, or `SALE_DONE`.
+- Data source values should map only to `leads_on_demand`, `meridian_tower`, `eden_park`, `varah_swamy`, or `sarjapur_plots`; otherwise leave blank.
+- `created_at` should be compatible with JavaScript `new Date(created_at)`.
 - Duplicate rows should be identified.
 - Empty rows should be skipped.
 
@@ -135,4 +142,3 @@ Each row should end in one of three states:
 - Add export buttons.
 - Add import quality summary.
 - Add dark mode and responsive layout.
-

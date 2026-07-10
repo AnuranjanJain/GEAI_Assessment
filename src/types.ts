@@ -1,14 +1,19 @@
 export type CrmField =
+  | "created_at"
   | "name"
   | "email"
-  | "mobile_country_code"
+  | "country_code"
   | "mobile_without_country_code"
   | "company"
   | "city"
+  | "state"
+  | "country"
+  | "lead_owner"
   | "crm_status"
   | "data_source"
-  | "crm_note"
-  | "created_at";
+  | "possession_time"
+  | "description"
+  | "crm_note";
 
 export type MappingConfidence = "High" | "Medium" | "Low";
 
@@ -31,16 +36,21 @@ export interface MappingSuggestion {
 }
 
 export interface LeadRecord {
+  created_at: string;
   name: string;
   email: string;
-  mobile_country_code: string;
+  country_code: string;
   mobile_without_country_code: string;
   company: string;
   city: string;
+  state: string;
+  country: string;
+  lead_owner: string;
   crm_status: string;
-  data_source: string;
   crm_note: string;
-  created_at: string;
+  data_source: string;
+  possession_time: string;
+  description: string;
 }
 
 export interface ProcessedLead {
@@ -61,4 +71,3 @@ export interface ImportSummary {
   confidence: number;
   commonIssue: string;
 }
-

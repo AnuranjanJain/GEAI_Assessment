@@ -2,9 +2,14 @@ import type { CrmField, FieldDefinition } from "../types";
 
 export const fieldDefinitions: FieldDefinition[] = [
   {
+    field: "created_at",
+    label: "Created At",
+    description: "Lead creation date",
+  },
+  {
     field: "name",
     label: "Name",
-    description: "Lead or customer name",
+    description: "Lead name",
   },
   {
     field: "email",
@@ -12,8 +17,8 @@ export const fieldDefinitions: FieldDefinition[] = [
     description: "Lead email address",
   },
   {
-    field: "mobile_country_code",
-    label: "Mobile Country Code",
+    field: "country_code",
+    label: "Country Code",
     description: "Country calling code, such as +91",
   },
   {
@@ -29,17 +34,27 @@ export const fieldDefinitions: FieldDefinition[] = [
   {
     field: "city",
     label: "City",
-    description: "City or location",
+    description: "City",
+  },
+  {
+    field: "state",
+    label: "State",
+    description: "State",
+  },
+  {
+    field: "country",
+    label: "Country",
+    description: "Country",
+  },
+  {
+    field: "lead_owner",
+    label: "Lead Owner",
+    description: "Lead owner email or name",
   },
   {
     field: "crm_status",
     label: "CRM Status",
-    description: "Lead stage or sales status",
-  },
-  {
-    field: "data_source",
-    label: "Data Source",
-    description: "Origin channel for the lead",
+    description: "Allowed lead status",
   },
   {
     field: "crm_note",
@@ -47,9 +62,19 @@ export const fieldDefinitions: FieldDefinition[] = [
     description: "Notes, remarks, requirements, or comments",
   },
   {
-    field: "created_at",
-    label: "Created At",
-    description: "Lead creation date if available",
+    field: "data_source",
+    label: "Data Source",
+    description: "Allowed lead source",
+  },
+  {
+    field: "possession_time",
+    label: "Possession Time",
+    description: "Property possession time",
+  },
+  {
+    field: "description",
+    label: "Description",
+    description: "Additional description",
   },
 ];
 
@@ -62,15 +87,34 @@ export const crmFieldOptions: Array<{ value: CrmField | ""; label: string }> = [
 ];
 
 export const emptyLeadRecord = {
+  created_at: "",
   name: "",
   email: "",
-  mobile_country_code: "",
+  country_code: "",
   mobile_without_country_code: "",
   company: "",
   city: "",
+  state: "",
+  country: "",
+  lead_owner: "",
   crm_status: "",
-  data_source: "",
   crm_note: "",
-  created_at: "",
+  data_source: "",
+  possession_time: "",
+  description: "",
 };
 
+export const allowedCrmStatuses = [
+  "GOOD_LEAD_FOLLOW_UP",
+  "DID_NOT_CONNECT",
+  "BAD_LEAD",
+  "SALE_DONE",
+] as const;
+
+export const allowedDataSources = [
+  "leads_on_demand",
+  "meridian_tower",
+  "eden_park",
+  "varah_swamy",
+  "sarjapur_plots",
+] as const;

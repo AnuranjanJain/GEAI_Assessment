@@ -1,0 +1,91 @@
+import cors from "cors";
+import express from "express";
+import multer from "multer";
+import Papa from "papaparse";
+import { suggestMappings } from "../src/lib/mapping";
+import { buildSummary, processRows } from "../src/lib/processor";
+import type { CsvRow, MappingSuggestion } from "../src/types";
+
+const app = express();
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+  },
+});
+
+const port = Number(process.env.PORT ?? 3001);
+
+app.use(cors({ origin: ["http://127.0.0.1:5173", "http://localhost:5173"] }));
+app.use(express.json({ limit: "2mb" }));
+
+function parseCsv(buffer: Buffer) {
+  const text = buffer.toString("utf-8");
+  const parsed = Papa.parse<CsvRow>(text, {
+    header: true,
+    skipEmptyLines: true,
+    transformHeader: (header) => header.trim(),
+  });
+
+  if (parsed.errors.length) {
+    throw new Error(parsed.errors.map((error) => error.message).join("; "));
+  }
+
+  const rows = parsed.data.filter((row) =>
+    Object.values(row).some((value) => String(value ?? "").trim()),
+  );
+
+  return {
+    headers: parsed.meta.fields ?? [],
+    rows,
+  };
+}
+
+function chunkRows(rows: CsvRow[], batchSize: number) {
+  const batches: CsvRow[][] = [];
+  for (let index = 0; index < rows.length; index += batchSize) {
+    batches.push(rows.slice(index, index + batchSize));
+  }
+  return batches;
+}
+
+app.get("/api/health", (_request, response) => {
+  response.json({ ok: true, service: "groweasy-import-api" });
+});
+
+app.post("/api/import", upload.single("file"), (request, response) => {
+  try {
+    if (!request.file) {
+      response.status(400).json({ error: "CSV file is required." });
+      return;
+    }
+
+    const { headers, rows } = parseCsv(request.file.buffer);
+    const userMappings = request.body.mappings
+      ? (JSON.parse(request.body.mappings) as MappingSuggestion[])
+      : null;
+    const mappings = userMappings?.length ? userMappings : suggestMappings(headers, rows);
+    const batches = chunkRows(rows, 100);
+    const records = processRows(rows, mappings);
+
+    response.json({
+      mappings,
+      records,
+      summary: buildSummary(records),
+      meta: {
+        fileName: request.file.originalname,
+        totalRows: rows.length,
+        totalColumns: headers.length,
+        batches: batches.length,
+      },
+    });
+  } catch (error) {
+    response.status(400).json({
+      error: error instanceof Error ? error.message : "Unable to import CSV.",
+    });
+  }
+});
+
+app.listen(port, "127.0.0.1", () => {
+  console.log(`GrowEasy import API running on http://127.0.0.1:${port}`);
+});

@@ -1,19 +1,35 @@
 import { z } from "zod";
-import { emptyLeadRecord } from "./crmSchema";
+import { allowedCrmStatuses, allowedDataSources, emptyLeadRecord } from "./crmSchema";
 import type { CrmField, CsvRow, ImportSummary, LeadRecord, MappingSuggestion, ProcessedLead } from "../types";
 
 const emailSchema = z.string().email();
 
 const statusMap: Record<string, string> = {
-  hot: "Hot",
-  warm: "Warm",
-  cold: "Cold",
-  "new lead": "New Lead",
-  new: "New Lead",
-  contacted: "Contacted",
-  qualified: "Qualified",
-  "follow up": "Follow Up",
-  "site visit": "Site Visit",
+  hot: "GOOD_LEAD_FOLLOW_UP",
+  warm: "GOOD_LEAD_FOLLOW_UP",
+  "new lead": "GOOD_LEAD_FOLLOW_UP",
+  new: "GOOD_LEAD_FOLLOW_UP",
+  contacted: "DID_NOT_CONNECT",
+  qualified: "GOOD_LEAD_FOLLOW_UP",
+  "follow up": "GOOD_LEAD_FOLLOW_UP",
+  "site visit": "GOOD_LEAD_FOLLOW_UP",
+  cold: "BAD_LEAD",
+  bad: "BAD_LEAD",
+  closed: "SALE_DONE",
+  sale: "SALE_DONE",
+  "sale done": "SALE_DONE",
+};
+
+const sourceMap: Record<string, string> = {
+  facebook: "leads_on_demand",
+  "facebook leads": "leads_on_demand",
+  google: "leads_on_demand",
+  web: "leads_on_demand",
+  "web form": "leads_on_demand",
+  "meridian tower": "meridian_tower",
+  "eden park": "eden_park",
+  "varah swamy": "varah_swamy",
+  "sarjapur plots": "sarjapur_plots",
 };
 
 function clean(value: string | undefined) {
@@ -49,7 +65,18 @@ function normalizePhoneParts(value: string, fallbackCountryCode: string) {
 
 function normalizeStatus(value: string) {
   const key = value.toLowerCase().trim();
-  return statusMap[key] ?? value;
+  return statusMap[key] ?? (allowedCrmStatuses.includes(value as never) ? value : "");
+}
+
+function normalizeDataSource(value: string) {
+  const key = value.toLowerCase().trim();
+  return sourceMap[key] ?? (allowedDataSources.includes(value as never) ? value : "");
+}
+
+function normalizeDate(value: string) {
+  if (!value) return "";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : value;
 }
 
 function mapRow(row: CsvRow, mappings: MappingSuggestion[]): LeadRecord {
@@ -63,15 +90,17 @@ function mapRow(row: CsvRow, mappings: MappingSuggestion[]): LeadRecord {
     const field = mapping.targetField as CrmField;
     if (field === "email") lead.email = normalizeEmail(value);
     else if (field === "crm_status") lead.crm_status = normalizeStatus(value);
+    else if (field === "data_source") lead.data_source = normalizeDataSource(value);
+    else if (field === "created_at") lead.created_at = normalizeDate(value);
     else lead[field] = value;
   }
 
   if (lead.mobile_without_country_code) {
     const phoneParts = normalizePhoneParts(
       lead.mobile_without_country_code,
-      lead.mobile_country_code || "+91",
+      lead.country_code || "+91",
     );
-    lead.mobile_country_code = phoneParts.countryCode;
+    lead.country_code = phoneParts.countryCode;
     lead.mobile_without_country_code = phoneParts.mobile;
   }
 
@@ -106,7 +135,11 @@ function validateLead(lead: LeadRecord) {
   }
 
   if (!lead.crm_status) {
-    issues.push("Missing CRM status");
+    issues.push("Missing or unsupported CRM status");
+  }
+
+  if (lead.created_at && Number.isNaN(new Date(lead.created_at).getTime())) {
+    issues.push("created_at is not JavaScript Date compatible");
   }
 
   return issues;
@@ -120,7 +153,7 @@ export function processRows(rows: CsvRow[], mappings: MappingSuggestion[]): Proc
   return rows.map((row, index) => {
     const lead = mapRow(row, mappings);
     const issues = validateLead(lead);
-    const contactKey = lead.email || `${lead.mobile_country_code}${lead.mobile_without_country_code}`;
+    const contactKey = lead.email || `${lead.country_code}${lead.mobile_without_country_code}`;
 
     if (contactKey && seenContacts.has(contactKey)) {
       issues.push("Possible duplicate contact");
@@ -172,4 +205,3 @@ export function buildSummary(records: ProcessedLead[]): ImportSummary {
     commonIssue,
   };
 }
-

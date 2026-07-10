@@ -15,8 +15,7 @@ import {
 import { parseCsvFile, parseCsvFromUrl } from "./lib/csv";
 import { crmFieldOptions, fieldDefinitions } from "./lib/crmSchema";
 import { exportCleanCsv, exportJson } from "./lib/exporters";
-import { suggestMappings } from "./lib/mapping";
-import { buildSummary, processRows } from "./lib/processor";
+import { buildSummary } from "./lib/processor";
 import type { CsvRow, MappingSuggestion, ProcessedLead, ReviewState } from "./types";
 
 type Tab = "upload" | "preview" | "mapping" | "leads" | "skipped";
@@ -67,15 +66,18 @@ function App() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeTab, setActiveTab] = useState<Tab>("upload");
   const [fileName, setFileName] = useState("No file selected");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [sampleUrl, setSampleUrl] = useState("");
   const [headers, setHeaders] = useState<string[]>([]);
   const [rows, setRows] = useState<CsvRow[]>([]);
   const [mappings, setMappings] = useState<MappingSuggestion[]>([]);
+  const [processedRecords, setProcessedRecords] = useState<ProcessedLead[]>([]);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<ReviewState | "All">("All");
   const [isLoading, setIsLoading] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
   const [error, setError] = useState("");
 
-  const processedRecords = useMemo(() => processRows(rows, mappings), [rows, mappings]);
   const summary = useMemo(() => buildSummary(processedRecords), [processedRecords]);
 
   const filteredRecords = useMemo(() => {
@@ -89,11 +91,18 @@ function App() {
 
   const skippedRecords = processedRecords.filter((record) => record.state === "Skipped");
 
-  async function loadParsedData(name: string, data: { rows: CsvRow[]; headers: string[] }) {
+  async function loadParsedData(
+    name: string,
+    data: { rows: CsvRow[]; headers: string[] },
+    source: { file?: File; url?: string } = {},
+  ) {
     setFileName(name);
+    setSelectedFile(source.file ?? null);
+    setSampleUrl(source.url ?? "");
     setRows(data.rows);
     setHeaders(data.headers);
-    setMappings(suggestMappings(data.headers, data.rows));
+    setMappings([]);
+    setProcessedRecords([]);
     setError("");
     setActiveTab("preview");
   }
@@ -104,7 +113,7 @@ function App() {
 
     setIsLoading(true);
     try {
-      await loadParsedData(file.name, await parseCsvFile(file));
+      await loadParsedData(file.name, await parseCsvFile(file), { file });
     } catch (parseError) {
       setError(parseError instanceof Error ? parseError.message : "Unable to parse CSV file.");
     } finally {
@@ -115,7 +124,7 @@ function App() {
   async function handleSample(url: string, name: string) {
     setIsLoading(true);
     try {
-      await loadParsedData(name, await parseCsvFromUrl(url));
+      await loadParsedData(name, await parseCsvFromUrl(url), { url });
     } catch (sampleError) {
       setError(sampleError instanceof Error ? sampleError.message : "Unable to load sample file.");
     } finally {
@@ -138,11 +147,60 @@ function App() {
     );
   }
 
+  async function getImportFile() {
+    if (selectedFile) return selectedFile;
+    if (!sampleUrl) return null;
+
+    const response = await fetch(sampleUrl);
+    const blob = await response.blob();
+    return new File([blob], `${fileName.toLowerCase().replace(/\s+/g, "-")}.csv`, { type: "text/csv" });
+  }
+
+  async function confirmImport(nextMappings = mappings) {
+    const file = await getImportFile();
+    if (!file) {
+      setError("Upload a CSV or load a sample before confirming import.");
+      return;
+    }
+
+    setIsImporting(true);
+    setError("");
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      if (nextMappings.length) {
+        formData.append("mappings", JSON.stringify(nextMappings));
+      }
+
+      const response = await fetch("/api/import", {
+        method: "POST",
+        body: formData,
+      });
+      const payload = await response.json();
+
+      if (!response.ok) {
+        throw new Error(payload.error ?? "Import failed.");
+      }
+
+      setMappings(payload.mappings);
+      setProcessedRecords(payload.records);
+      setActiveTab("leads");
+    } catch (importError) {
+      setError(importError instanceof Error ? importError.message : "Import failed.");
+    } finally {
+      setIsImporting(false);
+    }
+  }
+
   function resetDemo() {
     setFileName("No file selected");
+    setSelectedFile(null);
+    setSampleUrl("");
     setHeaders([]);
     setRows([]);
     setMappings([]);
+    setProcessedRecords([]);
     setQuery("");
     setStatusFilter("All");
     setError("");
@@ -219,13 +277,14 @@ function App() {
 
         <section className="content-panel">
           {error && <div className="error-banner">{error}</div>}
-          {isLoading && <div className="loading-banner">Processing CSV...</div>}
+          {isLoading && <div className="loading-banner">Parsing CSV preview...</div>}
+          {isImporting && <div className="loading-banner">Calling backend API and extracting CRM records...</div>}
           {activeTab === "upload" && (
             <UploadView onUpload={() => fileInputRef.current?.click()} onSample={handleSample} />
           )}
-          {activeTab === "preview" && <PreviewView headers={headers} rows={rows} />}
+          {activeTab === "preview" && <PreviewView headers={headers} rows={rows} onConfirm={() => confirmImport()} />}
           {activeTab === "mapping" && (
-            <MappingView mappings={mappings} onChange={updateMapping} regenerate={() => setMappings(suggestMappings(headers, rows))} />
+            <MappingView mappings={mappings} onChange={updateMapping} reprocess={() => confirmImport(mappings)} />
           )}
           {activeTab === "leads" && (
             <LeadsView
@@ -306,14 +365,20 @@ function UploadView({
   );
 }
 
-function PreviewView({ headers, rows }: { headers: string[]; rows: CsvRow[] }) {
+function PreviewView({ headers, rows, onConfirm }: { headers: string[]; rows: CsvRow[]; onConfirm: () => void }) {
   if (!rows.length) return <EmptyState title="No CSV loaded" body="Upload a file or load a sample to preview rows." />;
 
   return (
     <div className="view-stack">
       <div className="section-heading">
-        <h2>Raw CSV Preview</h2>
-        <span>{rows.length} rows detected</span>
+        <div>
+          <h2>Raw CSV Preview</h2>
+          <span>{rows.length} rows detected. AI extraction has not run yet.</span>
+        </div>
+        <button className="primary-button icon-button" onClick={onConfirm} type="button">
+          <Bot size={18} />
+          Confirm Import
+        </button>
       </div>
       <div className="table-wrap">
         <table>
@@ -336,13 +401,13 @@ function PreviewView({ headers, rows }: { headers: string[]; rows: CsvRow[] }) {
 function MappingView({
   mappings,
   onChange,
-  regenerate,
+  reprocess,
 }: {
   mappings: MappingSuggestion[];
   onChange: (index: number, targetField: MappingSuggestion["targetField"]) => void;
-  regenerate: () => void;
+  reprocess: () => void;
 }) {
-  if (!mappings.length) return <EmptyState title="No mappings yet" body="Load a CSV to generate AI mapping suggestions." />;
+  if (!mappings.length) return <EmptyState title="No mappings yet" body="Confirm import from the preview screen to call the backend API." />;
 
   return (
     <div className="view-stack">
@@ -351,9 +416,9 @@ function MappingView({
           <h2>AI Mapping Review</h2>
           <span>Confirm or override each suggested CRM field before import</span>
         </div>
-        <button className="secondary-button icon-button" onClick={regenerate} type="button">
+        <button className="secondary-button icon-button" onClick={reprocess} type="button">
           <Bot size={18} />
-          Regenerate
+          Reprocess
         </button>
       </div>
 
@@ -451,7 +516,7 @@ function LeadsView({
                 </td>
                 <td>{record.lead.name || "-"}</td>
                 <td>{record.lead.email || "-"}</td>
-                <td>{record.lead.mobile_without_country_code ? `${record.lead.mobile_country_code} ${record.lead.mobile_without_country_code}` : "-"}</td>
+                <td>{record.lead.mobile_without_country_code ? `${record.lead.country_code} ${record.lead.mobile_without_country_code}` : "-"}</td>
                 <td>{record.lead.company || "-"}</td>
                 <td>{record.lead.city || "-"}</td>
                 <td>{record.lead.crm_status || "-"}</td>

@@ -16,7 +16,7 @@ function downloadFile(filename: string, contents: string, type: string) {
 export function exportJson(records: ProcessedLead[]) {
   const payload = records.map(({ lead, state, issues, confidence, rowNumber }) => ({
     rowNumber,
-    state,
+    import_state: state,
     confidence,
     issues,
     ...lead,
@@ -37,4 +37,3 @@ export function exportCleanCsv(records: ProcessedLead[]) {
 
   downloadFile("groweasy-clean-leads.csv", Papa.unparse(payload), "text/csv;charset=utf-8");
 }
-
