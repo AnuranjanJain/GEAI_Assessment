@@ -10,7 +10,6 @@ import {
   RefreshCw,
   Search,
   ShieldCheck,
-  Sparkles,
   Sun,
   UploadCloud,
   XCircle,
@@ -422,16 +421,14 @@ function ThemeToggle({ theme, onToggle }: { theme: ThemeMode; onToggle: () => vo
       aria-pressed={isDark}
       onClick={onToggle}
     >
-      <span className="theme-sky">
-        <Sun className="theme-sun" size={17} />
-        <span className="theme-stars" aria-hidden="true">
-          <Sparkles size={11} />
-          <Sparkles size={8} />
-          <Sparkles size={6} />
+      <span className="theme-track" aria-hidden="true">
+        <span className="theme-star one" />
+        <span className="theme-star two" />
+        <span className="theme-star three" />
+        <span className="theme-thumb">
+          {isDark ? <Moon size={15} /> : <Sun size={16} />}
         </span>
-        <Moon className="theme-moon" size={16} />
       </span>
-      <span className="theme-thumb" />
       <span className="theme-label">{isDark ? "Night" : "Light"}</span>
     </button>
   );
