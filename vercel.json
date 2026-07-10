@@ -15,6 +15,9 @@
   ],
   "routes": [
     {
+      "handle": "filesystem"
+    },
+    {
       "src": "/api/(.*)",
       "dest": "/api/$1.ts"
     },
@@ -24,4 +27,3 @@
     }
   ]
 }
-
