@@ -1,16 +1,29 @@
 # Deployment Guide
 
-## Recommended: Render
+## Live Vercel
 
-This project includes `render.yaml` for a Docker-based full-stack deployment.
+Production deployment:
 
-Why Render is recommended:
+[https://groweasy-ai-import-studio.vercel.app](https://groweasy-ai-import-studio.vercel.app)
 
-- The app has an Express backend.
-- The backend serves the production frontend from `dist/`.
-- Multipart CSV upload works naturally in the Node server.
+The Vercel deployment serves:
 
-Render health check:
+- Static frontend from `dist/`.
+- Serverless API routes from `api/`.
+
+Verified production endpoints:
+
+```text
+https://groweasy-ai-import-studio.vercel.app
+https://groweasy-ai-import-studio.vercel.app/api/health
+https://groweasy-ai-import-studio.vercel.app/api/import
+```
+
+## Render
+
+This project also includes `render.yaml` for a Docker-based full-stack deployment.
+
+Render health check path:
 
 ```text
 /api/health
@@ -38,11 +51,11 @@ http://127.0.0.1:3001
 
 ## Vercel
 
-Vercel frontend deploy link:
+Clone/deploy link:
 
 [Deploy frontend on Vercel](https://vercel.com/new/clone?repository-url=https://github.com/AnuranjanJain/GEAI_Assessment)
 
-Important note: the current project is full-stack with an Express API. A simple Vercel frontend deployment is useful for UI preview, but the complete app needs the backend API too. For a complete one-service deployment, use Docker on Render or Railway.
+Important note: the repo includes Vercel serverless routes under `api/` for production Vercel deployment. It also keeps the Express server for Docker, Render, and local full-stack development.
 
 ## Production Build
 
@@ -56,4 +69,3 @@ The Express server serves:
 
 - Static frontend from `dist/`.
 - API routes under `/api`.
-

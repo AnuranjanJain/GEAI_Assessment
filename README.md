@@ -2,7 +2,7 @@
 
 # GrowEasy AI Import Studio
 
-![GrowEasy import flow](docs/assets/import-flow.gif)
+![GrowEasy AI Import Studio animated title](docs/assets/groweasy-title.gif)
 
 [![Typing SVG](https://readme-typing-svg.demolab.com?font=Inter&weight=700&size=24&duration=2500&pause=700&color=7C3AED&center=true&vCenter=true&width=900&lines=Upload+messy+lead+CSVs;Preview+before+processing;AI-style+CRM+field+mapping;Validate+records+and+skip+bad+rows;Export+clean+GrowEasy-ready+leads)](https://git.io/typing-svg)
 
@@ -14,8 +14,22 @@ An AI-assisted CSV import workbench for the GrowEasy hiring challenge. It conver
 [![Express](https://img.shields.io/badge/Express-API-111827?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](Dockerfile)
 
-**Vercel:** [Deploy frontend on Vercel](https://vercel.com/new/clone?repository-url=https://github.com/AnuranjanJain/GEAI_Assessment)
-**Recommended full-stack deploy:** [Render blueprint](render.yaml)
+<p>
+  <a href="https://vercel.com/new/clone?repository-url=https://github.com/AnuranjanJain/GEAI_Assessment">
+    <img src="https://img.shields.io/badge/Deploy_on_Vercel-111827?style=for-the-badge&logo=vercel&logoColor=white" alt="Deploy on Vercel" />
+  </a>
+  <a href="docs/HOW_IT_WORKS.md">
+    <img src="https://img.shields.io/badge/Read_the_Workflow-7C3AED?style=for-the-badge" alt="Read the workflow" />
+  </a>
+  <a href="docs/TECHNICAL_ARCHITECTURE.md">
+    <img src="https://img.shields.io/badge/Technical_Docs-4F46E5?style=for-the-badge" alt="Technical docs" />
+  </a>
+  <a href="docs/CHALLENGE_COVERAGE.md">
+    <img src="https://img.shields.io/badge/Challenge_Coverage-0F766E?style=for-the-badge" alt="Challenge coverage" />
+  </a>
+</p>
+
+**Live Vercel:** [groweasy-ai-import-studio.vercel.app](https://groweasy-ai-import-studio.vercel.app)
 
 </div>
 
@@ -33,6 +47,8 @@ GrowEasy AI Import Studio makes that workflow safer:
 6. Review imported, needs-review, and skipped rows.
 7. Export clean CSV or full JSON.
 
+![GrowEasy import pipeline](docs/assets/import-flow.gif)
+
 ## Feature Highlights
 
 | Area | Built |
@@ -48,7 +64,7 @@ GrowEasy AI Import Studio makes that workflow safer:
 | Export | Clean CSV and full JSON downloads |
 | Theme | Light/dark mode with animated sun/moon pill switcher |
 | Quality | Vitest unit tests, ESLint, TypeScript build |
-| Deployment | Dockerfile, Render blueprint, Vercel frontend deploy link |
+| Deployment | Dockerfile, Render blueprint, Vercel full-stack deployment |
 
 ## Quick Start
 
@@ -187,4 +203,3 @@ This build focuses on what a hiring reviewer can evaluate quickly:
 - Human confirmation before processing.
 - Strong validation and skipped-row transparency.
 - Bonus items implemented and documented.
-
