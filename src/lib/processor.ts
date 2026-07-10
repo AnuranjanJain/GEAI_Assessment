@@ -9,6 +9,7 @@ const statusMap: Record<string, string> = {
   warm: "GOOD_LEAD_FOLLOW_UP",
   "new lead": "GOOD_LEAD_FOLLOW_UP",
   new: "GOOD_LEAD_FOLLOW_UP",
+  "did not connect": "DID_NOT_CONNECT",
   contacted: "DID_NOT_CONNECT",
   qualified: "GOOD_LEAD_FOLLOW_UP",
   "follow up": "GOOD_LEAD_FOLLOW_UP",
@@ -21,6 +22,7 @@ const statusMap: Record<string, string> = {
 };
 
 const sourceMap: Record<string, string> = {
+  "leads on demand": "leads_on_demand",
   facebook: "leads_on_demand",
   "facebook leads": "leads_on_demand",
   google: "leads_on_demand",
@@ -145,10 +147,15 @@ function validateLead(lead: LeadRecord) {
   return issues;
 }
 
-export function processRows(rows: CsvRow[], mappings: MappingSuggestion[]): ProcessedLead[] {
+export function processRows(
+  rows: CsvRow[],
+  mappings: MappingSuggestion[],
+  options: { rowOffset?: number; seenContacts?: Set<string> } = {},
+): ProcessedLead[] {
   const averageMappingScore =
     mappings.length === 0 ? 0 : mappings.reduce((sum, mapping) => sum + mapping.score, 0) / mappings.length;
-  const seenContacts = new Set<string>();
+  const seenContacts = options.seenContacts ?? new Set<string>();
+  const rowOffset = options.rowOffset ?? 0;
 
   return rows.map((row, index) => {
     const lead = mapRow(row, mappings);
@@ -170,7 +177,7 @@ export function processRows(rows: CsvRow[], mappings: MappingSuggestion[]): Proc
 
     return {
       id: `${index + 1}-${contactKey || "empty"}`,
-      rowNumber: index + 2,
+      rowNumber: rowOffset + index + 2,
       original: row,
       lead,
       state,

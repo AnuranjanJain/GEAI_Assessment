@@ -77,7 +77,7 @@ export function suggestMappings(headers: string[], rows: CsvRow[]): MappingSugge
     });
 
     const best = candidates
-      .filter((candidate) => !usedFields.has(candidate.field) || candidate.score > 0.88)
+      .filter((candidate) => !usedFields.has(candidate.field))
       .sort((a, b) => b.score - a.score)[0];
 
     if (!best || best.score < 0.28) {
