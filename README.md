@@ -1,177 +1,139 @@
-# GrowEasy AI Assessment
+# GrowEasy AI Import Studio
 
-GrowEasy AI Assessment is planned as an AI-powered CSV import workbench for CRM leads. The goal is to help a user upload messy lead exports, preview the raw data, let AI suggest mappings into GrowEasy CRM fields, review the result, and only then confirm the import.
+An AI-assisted CSV import workbench for the GrowEasy hiring challenge. The app helps CRM teams upload messy lead exports, preview raw data, review AI-style field mappings, validate each row, inspect skipped records, and export clean GrowEasy-ready leads.
 
-This repo currently documents the product direction and implementation plan for the assessment.
+## Live Product Flow
 
-## Product Idea
+1. Upload a CSV file or load a sample file.
+2. Preview detected columns and raw rows.
+3. Review suggested mappings into GrowEasy CRM fields.
+4. Override any mapping before processing.
+5. Inspect parsed leads with import confidence and validation issues.
+6. Review skipped rows with original row data and failure reasons.
+7. Export clean records as CSV or the full result as JSON.
 
-Build a **CRM Lead Import Studio** that turns unstructured or inconsistently named CSV exports into clean GrowEasy-ready lead records.
+## Features Built
 
-The experience should feel like an internal CRM operations tool:
+- CSV upload and parsing with header normalization.
+- Three bundled sample datasets for instant demos.
+- AI-style column mapping suggestions using header and sample-value scoring.
+- Manual mapping override controls.
+- GrowEasy CRM schema reference.
+- Row-level validation with imported, needs-review, and skipped states.
+- Phone normalization for Indian mobile numbers.
+- Email validation.
+- Duplicate contact detection.
+- Import quality summary.
+- Search and status filtering for parsed leads.
+- Skipped rows inspector with original row payload.
+- Export to clean CSV and JSON.
+- Responsive dark dashboard UI.
 
-1. Upload a CSV file.
-2. Preview raw rows and columns.
-3. Use AI to infer column meanings.
-4. Let the user review and adjust mappings.
-5. Validate parsed records against the GrowEasy schema.
-6. Confirm import.
-7. Show imported, review-needed, and skipped rows separately.
-8. Export the cleaned result as JSON or a GrowEasy-compatible CSV.
+## Tech Stack
 
-## Why This Is Useful
+- React 19
+- TypeScript
+- Vite
+- Papa Parse
+- Zod
+- Lucide React icons
+- Plain CSS for a lightweight custom dashboard
 
-Lead CSVs usually arrive from many sources, such as ad platforms, real estate portals, partner sheets, and older CRMs. They often use different column names, inconsistent formats, and missing data.
+## Getting Started
 
-Instead of asking users to manually reformat every file, the importer should combine deterministic parsing with AI-assisted mapping. This makes importing faster while still keeping a human confirmation step before data enters the CRM.
+Install dependencies:
 
-## Core Workflow
-
-```mermaid
-flowchart LR
-    A["Upload CSV"] --> B["Raw Preview"]
-    B --> C["AI Column Mapping"]
-    C --> D["User Review"]
-    D --> E["Validation"]
-    E --> F["Confirm Import"]
-    F --> G["Imported Leads"]
-    E --> H["Skipped Rows"]
+```bash
+npm install
 ```
 
-## Main Features
+Start the dev server:
 
-### AI Column Mapping
+```bash
+npm run dev
+```
 
-The system should inspect CSV headers and sample rows, then suggest mappings into CRM fields.
+Build for production:
 
-Example:
+```bash
+npm run build
+```
 
-| CSV Column | Suggested CRM Field | Confidence |
-| --- | --- | --- |
-| Full Name | `name` | High |
-| Phone Number | `mobile_without_country_code` | High |
-| Comments | `crm_note` | Medium |
-| Lead Stage | `crm_status` | Medium |
+Preview the production build:
 
-### Human-in-the-Loop Review
+```bash
+npm run preview
+```
 
-Before importing, users should be able to correct AI suggestions through a mapping editor. This prevents accidental imports and makes the AI behavior transparent.
+## Project Structure
 
-### Record Validation
+```text
+src/
+  App.tsx              Main dashboard and workflow UI
+  main.tsx             React entrypoint
+  styles.css           Responsive dashboard styling
+  lib/
+    crmSchema.ts       GrowEasy field definitions
+    csv.ts             CSV parsing helpers
+    exporters.ts       CSV and JSON export helpers
+    mapping.ts         AI-style mapping suggestion engine
+    processor.ts       Row mapping, normalization, and validation
+  types.ts             Shared TypeScript types
+public/
+  samples/             Demo CSV files
+docs/
+  PRODUCT_IDEA.md      Product plan and implementation notes
+```
 
-After mapping, each row should be validated before import.
+## CRM Fields
 
-Recommended checks:
+The importer maps CSV columns into these GrowEasy-style fields:
 
-- Require at least one contact method: email or mobile.
-- Normalize mobile numbers and country codes.
-- Validate email format.
-- Restrict CRM status and source fields to supported values.
-- Detect missing names, invalid dates, and duplicate contacts.
+| Field | Purpose |
+| --- | --- |
+| `name` | Lead or customer name |
+| `email` | Email address |
+| `mobile_country_code` | Country calling code |
+| `mobile_without_country_code` | Normalized mobile number |
+| `company` | Company, builder, project, or property |
+| `city` | City or location |
+| `crm_status` | Lead stage or status |
+| `data_source` | Lead origin |
+| `crm_note` | Notes, remarks, or requirements |
+| `created_at` | Lead creation date |
 
-### Skipped Rows Inspector
+## Validation Rules
 
-Rows that cannot be safely imported should not disappear. They should be shown in a separate table with:
-
-- Original row number.
-- Reason for skipping.
-- Original row values.
-- Suggested fix when possible.
-
-### Import Quality Summary
-
-After processing, the user should see a concise summary:
-
-- Total rows detected.
-- Successfully parsed rows.
-- Rows needing review.
-- Skipped rows.
-- Overall import confidence.
-- Most common data issue.
-
-### Export Options
-
-The cleaned result should be downloadable as:
-
-- JSON for debugging or API use.
-- GrowEasy-compatible CSV for manual upload or review.
-
-## Suggested Application Screens
-
-1. **Upload**
-   - Drag-and-drop CSV upload.
-   - Sample CSV shortcuts for demo data.
-
-2. **Raw Preview**
-   - First 50 to 100 rows.
-   - Column count, row count, and detected delimiter.
-
-3. **AI Mapping**
-   - Suggested CRM field mapping.
-   - Confidence indicators.
-   - Manual override controls.
-
-4. **Parsed Leads**
-   - Cleaned CRM-ready records.
-   - Search and filters.
-   - Validation status per row.
-
-5. **Skipped Rows**
-   - Failed rows with reasons.
-   - Export skipped rows for follow-up.
-
-## Recommended Tech Stack
-
-- Frontend: Next.js, React, Tailwind CSS, shadcn/ui
-- Tables: TanStack Table with virtualization for large files
-- Backend: Node.js with Express or Next.js API routes
-- CSV parsing: Papa Parse or csv-parse
-- Validation: Zod
-- AI: OpenAI structured outputs or Gemini JSON mode
-- Deployment: Vercel, Render, Railway, or a single full-stack host
+- A row must include at least one contact method: email or mobile.
+- Email addresses must be valid.
+- Mobile numbers should normalize to 10 digits.
+- Missing names are allowed but marked as needs review.
+- Missing CRM status is marked as needs review.
+- Duplicate contacts are marked as needs review.
+- Rows with no usable contact method or invalid email are skipped.
 
 ## AI Strategy
 
-Use a hybrid approach:
+The current app ships with a deterministic AI-style mapping engine so the demo works without API keys. It scores each column using:
 
-- Deterministic code handles obvious extraction such as emails, phone numbers, dates, and duplicate detection.
-- AI handles ambiguous column intent, messy labels, and source-specific naming patterns.
-- Structured JSON output keeps the AI response predictable.
-- Zod validation protects the app from malformed AI output.
+- Header keywords.
+- Sample value patterns.
+- Email, phone, date, and lead-stage detection.
+- Confidence labels and explanation text.
 
-This approach is cheaper, faster, and safer than sending every row directly to AI.
+In a production version, this layer can be replaced or enhanced with an LLM endpoint that returns structured JSON. The app is already organized around explicit mappings, validation, and review states, so swapping in a real AI model would not require changing the whole UI.
 
-## MVP Scope
+## Sample Data
 
-The MVP should focus on one polished end-to-end import path:
-
-- Upload CSV.
-- Preview raw rows.
-- Generate AI mapping suggestions.
-- Allow manual mapping edits.
-- Validate records.
-- Show imported and skipped rows.
-- Export cleaned CSV or JSON.
-
-## Stretch Goals
-
-- Dark mode.
-- Import history.
-- Saved mapping templates per lead source.
-- Duplicate detection against an existing CRM dataset.
-- Batch progress UI for large CSV files.
-- Retry failed AI batches.
-- Role-based approval before final import.
-
-## Demo Data Ideas
-
-Include a few messy sample CSVs:
+The app includes:
 
 - Facebook lead export.
-- Google Ads lead form export.
 - Real estate portal export.
-- Old CRM export with unusual column names.
-- File with invalid rows and missing contact details.
+- Old CRM export.
 
-Good demo data will make the project easier to evaluate and show the importer handling real-world messiness.
+These samples include clean rows, missing contact details, invalid emails, unusual field names, and empty rows so the review and skipped-row states are easy to demonstrate.
+
+## Hiring Challenge Notes
+
+This build focuses on the core experience expected from a production CRM import tool: transparent AI assistance, human confirmation, validation, and safe export. The implementation avoids hidden imports and makes every transformation visible before the final output.
 

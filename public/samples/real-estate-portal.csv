@@ -1,0 +1,5 @@
+customer,contact no.,mail id,property,source,status,location,remarks
+Vikram Rao,919876543219,vikram.rao@example.com,Oak County,99acres,hot,Bengaluru,Looking for possession in 3 months
+Ananya Singh,8765432109,,Lake View Towers,MagicBricks,warm,Hyderabad,Call after 6 PM
+Mohit Jain,not-a-phone,mohit@example,Oak County,99acres,cold,Bengaluru,Invalid contact details
+
