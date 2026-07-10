@@ -12,19 +12,25 @@ export function parseCsvText(text: string, onProgress?: ProgressCallback): Promi
     const rows: CsvRow[] = [];
     let headers: string[] = [];
 
+    if (/^\s*<!doctype html/i.test(text) || /^\s*<html/i.test(text)) {
+      reject(new Error("Expected a CSV file but received HTML. Check the file URL or deployment routing."));
+      return;
+    }
+
     Papa.parse<CsvRow>(text, {
       header: true,
       skipEmptyLines: true,
       transformHeader: (header) => header.trim(),
       chunk: (result: ParseResult<CsvRow>) => {
+        if (!result?.data) return;
         rows.push(...compactRows(result.data));
-        headers = result.meta.fields ?? headers;
-        const cursor = result.meta.cursor ?? 0;
+        headers = result.meta?.fields ?? headers;
+        const cursor = result.meta?.cursor ?? 0;
         const progress = text.length ? Math.min(99, Math.round((cursor / text.length) * 100)) : 99;
         onProgress?.(progress, rows.length);
       },
-      complete: (result) => {
-        headers = result.meta.fields ?? headers;
+      complete: (result?: ParseResult<CsvRow>) => {
+        headers = result?.meta?.fields ?? headers;
         onProgress?.(100, rows.length);
         resolve({ rows, headers });
       },
